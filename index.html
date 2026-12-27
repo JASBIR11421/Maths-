@@ -3,9 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#4f46e5" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Mathsगुरु</title>
   <style>
     :root {
@@ -1904,6 +1901,631 @@
       .ai-controls button { padding: 8px 6px; font-size: 0.78rem; }
     }
 
+
+    /* --- Photo Doubt Solver Modal (AI + Developer Queue) --- */
+    #doubt-modal {
+      padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    }
+    #doubt-modal .modal-card {
+      max-width: 820px;
+      width: min(96vw, 820px);
+      max-height: 92dvh;
+      overflow-y: auto;
+      padding: 20px 22px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .doubt-tabs {
+      display: flex;
+      gap: 10px;
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    body.dark .doubt-tabs { border-color: #334155; }
+    .doubt-tab-btn {
+      flex: 1 1 auto;
+      min-width: 110px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+    body.dark .doubt-tab-btn { background: #1e293b; color: #cbd5e1; }
+    .doubt-tab-btn.active {
+      background: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+    .doubt-upload-zone {
+      border: 2px dashed #6366f1;
+      border-radius: 16px;
+      padding: 28px 20px;
+      text-align: center;
+      background: rgba(99, 102, 241, 0.06);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.15s ease;
+    }
+    .home-cta-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      margin-top: 10px;
+    }
+    .home-cta-row #home-ask-btn {
+      flex: 0 0 auto;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      background: #eef2ff;
+      color: #4338ca;
+      border: 1.5px solid #c7d2fe;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    body.dark .home-cta-row #home-ask-btn {
+      background: rgba(99, 102, 241, 0.2);
+      color: #c7d2fe;
+      border-color: rgba(129, 140, 248, 0.45);
+    }
+    .home-cta-row #home-next-btn { flex: 1; }
+    @media (max-width: 520px) {
+      .home-cta-row { flex-direction: column; }
+      .home-cta-row #home-ask-btn { width: 100%; text-align: center; }
+      #doubt-modal .modal-card { padding: 15px 14px; gap: 14px; }
+    }
+    .doubt-upload-zone:hover { background: rgba(99, 102, 241, 0.1); }
+    .doubt-preview-img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      object-fit: contain;
+      background: #ffffff;
+    }
+    .doubt-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .doubt-field label { font-size: 0.8rem; font-weight: 700; color: #475569; }
+    body.dark .doubt-field label { color: #cbd5e1; }
+    .doubt-input, .doubt-textarea, .doubt-select {
+      width: 100%;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: inherit;
+    }
+    body.dark .doubt-input, body.dark .doubt-textarea, body.dark .doubt-select {
+      background: #0f172a;
+      color: #f1f5f9;
+      border-color: #334155;
+    }
+    .doubt-action-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .doubt-action-row button { flex: 1; min-width: 140px; padding: 10px 12px; font-size: 0.86rem; }
+    .doubt-key-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 11px;
+      background: #f8fafc;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    body.dark .doubt-key-box { background: #1e293b; border-color: #334155; color: #cbd5e1; }
+    .doubt-status-msg {
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+    .doubt-status-msg.err { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+    .doubt-status-msg.ok { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+    body.dark .doubt-status-msg { background: rgba(59,130,246,0.16); color: #bfdbfe; border-color: rgba(59,130,246,0.35); }
+    body.dark .doubt-status-msg.err { background: rgba(239,68,68,0.18); color: #fecaca; border-color: rgba(239,68,68,0.35); }
+    body.dark .doubt-status-msg.ok { background: rgba(34,197,94,0.18); color: #bbf7d0; border-color: rgba(34,197,94,0.35); }
+    .doubt-result-card {
+      border: 1.5px solid #4f46e5;
+      border-radius: 12px;
+      padding: 12px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    body.dark .doubt-result-card { background: #0f172a; color: #e2e8f0; border-color: #818cf8; }
+    .doubt-item-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    body.dark .doubt-item-card { background: #1e293b; border-color: #334155; }
+    .doubt-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+    }
+    .doubt-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+    .doubt-badge.pending { background: #fef3c7; color: #92400e; }
+    .doubt-badge.answered { background: #dcfce7; color: #166534; }
+    .doubt-item-body { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+    .doubt-thumb { width: 84px; height: 84px; border-radius: 8px; object-fit: cover; border: 1px solid #cbd5e1; flex-shrink: 0; cursor: pointer; }
+
+
+    /* --- Pro Interactive Upgrades --- */
+    /* Smooth subtle screen entrance transitions */
+    @keyframes mgScreenIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .app-container > .content > div:not(.hidden) { animation: mgScreenIn 0.22s ease; }
+
+    /* Reserve exact bottom safe space above fixed bottom navigation bar (.app-container!) */
+    .app-container {
+      height: calc(100dvh - 66px - env(safe-area-inset-bottom, 0px)) !important;
+      max-height: calc(100dvh - 66px - env(safe-area-inset-bottom, 0px)) !important;
+      min-height: 0 !important;
+      padding-bottom: 0 !important;
+    }
+    .content {
+      padding-bottom: 20px !important;
+    }
+    @media (max-width: 768px) {
+      .app-container {
+        height: calc(100dvh - 66px - env(safe-area-inset-bottom, 0px)) !important;
+        max-height: calc(100dvh - 66px - env(safe-area-inset-bottom, 0px)) !important;
+      }
+      .content {
+        padding-bottom: 22px !important;
+      }
+    }
+
+    /* Mobile-First Floating Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: min(100%, 960px);
+      height: calc(66px + env(safe-area-inset-bottom, 0px));
+      box-sizing: border-box;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1.5px solid #e2e8f0;
+      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+      z-index: 900;
+    }
+    body.dark .bottom-nav {
+      background: rgba(15, 23, 42, 0.94);
+      border-top-color: #334155;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.4);
+    }
+    .bnav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 6px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+    .bnav-btn span.bnav-ico { font-size: 1.15rem; line-height: 1; }
+    .bnav-btn.active {
+      color: #4f46e5;
+      background: rgba(79, 70, 229, 0.1);
+    }
+    body.dark .bnav-btn { color: #94a3b8; }
+    body.dark .bnav-btn.active { color: #a5b4fc; background: rgba(99, 102, 241, 0.22); }
+    .bnav-btn:active { transform: scale(0.94); }
+    .bnav-badge {
+      position: absolute;
+      top: 2px;
+      right: calc(50% - 20px);
+      min-width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Confetti Canvas Overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 2500;
+    }
+
+    /* Bookmark & Scratchpad Quiz Mini Buttons */
+    .quiz-mini-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .quiz-mini-actions button { flex: 1 1 auto; min-width: 90px; }
+    .bookmark-btn.saved {
+      background: #fef3c7 !important;
+      border-color: #f59e0b !important;
+      color: #b45309 !important;
+    }
+    body.dark .bookmark-btn.saved {
+      background: rgba(245, 158, 11, 0.22) !important;
+      border-color: #fbbf24 !important;
+      color: #fde68a !important;
+    }
+
+    /* On-Screen Rough-Work Scratchpad Modal */
+    #scratchpad-modal .modal-card {
+      max-width: 820px;
+      width: min(96vw, 820px);
+      padding: 14px;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sp-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .sp-color-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2.5px solid #cbd5e1;
+      cursor: pointer;
+      padding: 0;
+    }
+    .sp-color-dot.active { border-color: #4f46e5; transform: scale(1.12); }
+    .sp-tool-btn {
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    body.dark .sp-tool-btn { background: #1e293b; color: #e2e8f0; border-color: #475569; }
+    .sp-tool-btn.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .sp-canvas-wrap {
+      width: 100%;
+      height: min(56dvh, 420px);
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      overflow: hidden;
+      background: #fffdf7;
+      touch-action: none;
+    }
+    .sp-canvas-wrap.grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(148,163,184,0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148,163,184,0.22) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    #scratchpad-canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+
+    /* Progress, XP Rank & 7-Day Streak Modal */
+    #progress-modal .modal-card, #bookmarks-modal .modal-card {
+      max-width: 720px;
+      width: min(96vw, 720px);
+      max-height: 90dvh;
+      overflow-y: auto;
+      padding: 18px;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .rank-hero-card {
+      background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rank-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .rank-pill {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .goal-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.25);
+      overflow: hidden;
+    }
+    .goal-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #fde047 0%, #4ade80 100%);
+      transition: width 0.3s ease;
+    }
+    .streak-week {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .streak-day {
+      text-align: center;
+      padding: 8px 4px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #64748b;
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    body.dark .streak-day { background: #1e293b; color: #94a3b8; }
+    .streak-day.hit { background: #dcfce7; color: #166534; border: 1px solid #4ade80; }
+    body.dark .streak-day.hit { background: rgba(34,197,94,0.22); color: #86efac; }
+
+    /* Visual Analysis Accuracy & Speed Bars */
+    .ch-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 7px 0;
+      border-bottom: 1px dashed rgba(148,163,184,0.3);
+    }
+    .ch-bar-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.84rem; }
+    .ch-bar-track { height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    body.dark .ch-bar-track { background: #334155; }
+    .ch-bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .result-pro-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .result-pro-row button { flex: 1 1 auto; min-width: 150px; padding: 10px 12px; font-size: 0.86rem; }
+
+
+    /* --- Shift-Wise PYQ Library & Importer --- */
+    .shift-pyq-panel {
+      margin-top: 14px;
+      padding: 13px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    }
+    body.dark .shift-pyq-panel {
+      background: linear-gradient(180deg, #162032 0%, #1e293b 100%);
+      border-color: #334155;
+    }
+    .shift-pyq-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .shift-pyq-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .shift-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    body.dark .shift-badge {
+      background: #1e3a8a;
+      color: #bfdbfe;
+    }
+    .shift-pyq-note {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+    .shift-source-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .shift-source-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      flex-wrap: wrap;
+    }
+    body.dark .shift-source-row {
+      background: #0f172a;
+      border-color: #334155;
+    }
+    .shift-source-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 170px;
+      flex: 1;
+    }
+    .shift-source-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .shift-source-meta {
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+    .shift-source-link {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      white-space: nowrap;
+    }
+    body.dark .shift-source-link {
+      background: #172554;
+      border-color: #1d4ed8;
+      color: #93c5fd;
+    }
+    .shift-source-link:hover { filter: brightness(0.96); }
+    .shift-actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .shift-btn {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .shift-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .shift-btn.danger {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+    .shift-import-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px dashed #94a3b8;
+      background: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    body.dark .shift-import-box {
+      background: #0f172a;
+      border-color: #475569;
+    }
+    .shift-import-box input[type="text"],
+    .shift-import-box textarea {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-family: inherit;
+    }
+    .shift-import-status {
+      font-size: 0.74rem;
+      font-weight: 600;
+      min-height: 16px;
+    }
+    .shift-saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .shift-saved-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid #86efac;
+      background: #f0fdf4;
+      flex-wrap: wrap;
+    }
+    body.dark .shift-saved-item {
+      background: #052e16;
+      border-color: #166534;
+    }
+
   </style>
 </head>
 <body>
@@ -1919,6 +2541,7 @@
           <button class="lang-btn" data-lang="hi">हिंदी</button>
           <button class="lang-btn" data-lang="both">EN+हिं</button>
         </div>
+        <button id="ask-doubt-btn" class="icon-btn" style="padding: 6px 12px; margin-right: 2px;" title="Upload Question Photo">📷 Ask</button>
         <button id="tricks-btn" class="icon-btn" title="Shortcuts & Formulas">⚡ Tricks</button>
         <button id="theme-btn" class="icon-btn" title="Toggle Dark Mode">🌙</button>
         <button id="sound-btn" class="sound-btn">Sound: ON</button>
@@ -2037,7 +2660,10 @@
           <button id="reset-stats-btn" class="reset-stats-btn" data-i18n="resetStats">Reset Stats</button>
         </div>
 
-        <button id="home-next-btn" class="primary-btn full-width" data-i18n="getStarted">Yes, I'm Ready! →</button>
+        <div class="home-cta-row">
+          <button id="home-ask-btn" type="button">📷 Snap / Ask Doubt</button>
+          <button id="home-next-btn" class="primary-btn" data-i18n="getStarted">Yes, I'm Ready! →</button>
+        </div>
       </div>
 
       <!-- SCREEN 2: Choose Test Mode -->
@@ -2160,6 +2786,8 @@
             <button class="pill-btn" data-filter="trigonometry" data-i18n="fltTrig">Trigonometry</button>
             <button class="pill-btn" data-filter="speed" data-i18n="fltSpeed">Simplification / Series / DI</button>
           </div>
+
+          
         </div>
 
         <!-- Basic Speed Drills -->
@@ -2358,7 +2986,9 @@
         <div id="feedback-box" class="feedback-box"></div>
 
         <div class="quiz-mini-actions">
-          <button id="mark-review-btn" class="secondary-btn mark-btn" data-i18n="markBtn">☆ Mark for Review</button>
+          <button id="mark-review-btn" class="secondary-btn mark-btn" data-i18n="markBtn">☆ Mark</button>
+          <button id="bookmark-btn" class="secondary-btn bookmark-btn" type="button">★ Save</button>
+          <button id="scratchpad-btn" class="secondary-btn" type="button">✎ Scratch</button>
           <button id="skip-btn" class="secondary-btn" data-i18n="skipBtn">Skip →</button>
         </div>
 
@@ -2386,6 +3016,10 @@
         <div id="chapter-breakdown" class="breakdown-box hidden"></div>
         <p id="result-msg" class="result-msg"></p>
 
+        <div class="result-pro-row">
+          <button id="drill-weakest-btn" class="secondary-btn hidden" type="button">🎯 Drill Weakest Chapter</button>
+          <button id="share-scorecard-btn" class="secondary-btn" type="button">📤 Share Score Card (PNG)</button>
+        </div>
         <button id="reattempt-wrong-btn" class="mistake-btn full-width hidden" style="margin-bottom: 10px; padding: 11px;" data-i18n="reattemptWrongBtn">Reattempt Wrong Questions Only →</button>
         <button id="open-review-btn" class="primary-btn full-width" style="margin-bottom: 10px;" data-i18n="openReviewBtn">
           Review Questions One by One (Detailed Solutions) →
@@ -2415,6 +3049,149 @@
 
 
   <!-- Shortcuts & Formulas Cheat Sheet Modal -->
+  <!-- Photo Question Doubt Solver Modal (AI + Developer Queue) -->
+  <div id="doubt-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Upload Question Photo for Solution">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="doubt-modal-title">📷 Ask Question by Photo</h3>
+        <button id="close-doubt-btn" class="secondary-btn" style="padding: 6px 12px;">✕</button>
+      </div>
+      <div class="doubt-tabs">
+        <button id="dtab-ask" class="doubt-tab-btn active" type="button">📷 Upload &amp; Solve</button>
+        <button id="dtab-list" class="doubt-tab-btn" type="button">🗂 My Doubts (<span id="doubt-count-badge">0</span>)</button>
+        <button id="dtab-dev" class="doubt-tab-btn" type="button">🛠️ Developer Panel</button>
+      </div>
+
+      <!-- Tab 1: Upload & Solve -->
+      <div id="dpanel-ask" style="display:flex;flex-direction:column;gap:14px;">
+        <label class="doubt-upload-zone" for="doubt-file-input">
+          <input id="doubt-file-input" type="file" accept="image/*" capture="environment" class="hidden" />
+          <span style="font-size:1.8rem;">📸</span>
+          <strong id="doubt-upload-label">Tap to Take Photo or Upload Question Image</strong>
+          <span style="font-size:0.78rem;color:#64748b;">Supports JPG, PNG, WebP (camera or gallery)</span>
+        </label>
+        <div id="doubt-preview-wrap" class="hidden" style="text-align:center;">
+          <img id="doubt-preview-img" class="doubt-preview-img" alt="Uploaded question preview" />
+          <div style="margin-top:6px;">
+            <button id="doubt-clear-img-btn" class="secondary-btn" type="button" style="padding:4px 10px;font-size:0.76rem;">Remove Image</button>
+          </div>
+        </div>
+        <div class="doubt-field">
+          <label for="doubt-topic-select">Chapter / Topic</label>
+          <select id="doubt-topic-select" class="doubt-select">
+            <option value="Arithmetic">Arithmetic (Percentage, Profit/Loss, SI/CI, TSD, Time &amp; Work)</option>
+            <option value="Number System & Algebra">Number System &amp; Algebra</option>
+            <option value="Geometry & Mensuration">Geometry &amp; Mensuration (2D / 3D)</option>
+            <option value="Trigonometry">Trigonometry &amp; Heights/Distances</option>
+            <option value="DI / Simplification">DI / Simplification</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="doubt-field">
+          <label for="doubt-note-input">Optional: Type extra note or question text</label>
+          <textarea id="doubt-note-input" class="doubt-textarea" rows="2" placeholder="Example: Find x, or explain the shortcut method..."></textarea>
+        </div>
+        <details class="doubt-key-box">
+          <summary style="cursor:pointer;font-weight:700;">🔑 Optional: Add Gemini API Key for Instant AI Photo Solving</summary>
+          <span style="font-size:0.76rem;line-height:1.4;">Stored only on this device (localStorage). Without a key, you can still save or share your photo doubt to the Mathsगुरु developer below.</span>
+          <div style="display:flex;gap:6px;margin-top:4px;">
+            <input id="doubt-api-key-input" type="password" class="doubt-input" placeholder="Paste Gemini API key (AIza...)" />
+            <button id="doubt-save-key-btn" class="secondary-btn" type="button" style="white-space:nowrap;padding:6px 12px;">Save Key</button>
+          </div>
+        </details>
+        <div class="doubt-action-row">
+          <button id="doubt-ai-solve-btn" class="primary-btn" type="button">✨ Solve with AI Now</button>
+          <button id="doubt-send-dev-btn" class="secondary-btn" type="button">📩 Ask Developer</button>
+        </div>
+        <div id="doubt-status-msg" class="doubt-status-msg hidden"></div>
+        <div id="doubt-ai-result" class="doubt-result-card hidden"></div>
+      </div>
+
+      <!-- Tab 2: My Doubts -->
+      <div id="dpanel-list" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+        <div id="doubt-list-container"></div>
+      </div>
+
+      <!-- Tab 3: Developer Panel -->
+      <div id="dpanel-dev" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="doubt-key-box">
+          <strong>Developer Contact (for direct WhatsApp student doubts)</strong>
+          <div style="display:flex;gap:6px;margin-top:4px;">
+            <input id="dev-whatsapp-input" type="tel" class="doubt-input" placeholder="e.g. 919876543210 (country code + number)" />
+            <button id="dev-save-wa-btn" class="secondary-btn" type="button" style="white-space:nowrap;padding:6px 12px;">Save</button>
+          </div>
+          <span style="font-size:0.74rem;">Students tapping <strong>Send on WhatsApp</strong> will open a pre-filled message straight to this number.</span>
+        </div>
+        <div class="doubt-key-box">
+          <strong>Optional: Telegram Bot Auto-Alerts (instant push + photo)</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+            <input id="dev-tg-token" type="password" class="doubt-input" style="flex:2;min-width:160px;" placeholder="Bot Token (from @BotFather)" />
+            <input id="dev-tg-chat" type="text" class="doubt-input" style="flex:1;min-width:110px;" placeholder="Chat ID" />
+            <button id="dev-save-tg-btn" class="secondary-btn" type="button" style="white-space:nowrap;padding:6px 12px;">Save</button>
+          </div>
+          <span style="font-size:0.73rem;">Stored locally on this device. When set, tapping <strong>Ask Developer</strong> also sends the question photo straight to your Telegram.</span>
+        </div>
+        <div id="doubt-dev-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Floating Mobile Bottom Navigation Bar -->
+  <nav id="bottom-nav" class="bottom-nav" aria-label="Main navigation">
+    <button class="bnav-btn active" data-nav="home" type="button"><span class="bnav-ico">🏠</span><span>Home</span></button>
+    <button class="bnav-btn" data-nav="practice" type="button"><span class="bnav-ico">📝</span><span>Practice</span></button>
+    <button class="bnav-btn" data-nav="ask" type="button"><span class="bnav-ico">📷</span><span>Ask</span></button>
+    <button class="bnav-btn" data-nav="bookmarks" type="button"><span class="bnav-ico">★</span><span>Saved</span><span id="bnav-bm-badge" class="bnav-badge hidden">0</span></button>
+    <button class="bnav-btn" data-nav="progress" type="button"><span class="bnav-ico">🏆</span><span>Progress</span></button>
+  </nav>
+
+  <!-- On-Screen Rough-Work Scratchpad Modal -->
+  <div id="scratchpad-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Rough Work Scratchpad">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>✎ Rough-Work Scratchpad</h3>
+        <button id="close-scratchpad-btn" class="secondary-btn" style="padding: 6px 12px;" type="button">✕</button>
+      </div>
+      <div class="sp-toolbar">
+        <button class="sp-color-dot active" data-spcolor="#1e3a8a" style="background:#1e3a8a;" type="button" aria-label="Blue pen"></button>
+        <button class="sp-color-dot" data-spcolor="#0f172a" style="background:#0f172a;" type="button" aria-label="Black pen"></button>
+        <button class="sp-color-dot" data-spcolor="#dc2626" style="background:#dc2626;" type="button" aria-label="Red pen"></button>
+        <button id="sp-eraser-btn" class="sp-tool-btn" type="button">Eraser</button>
+        <button id="sp-grid-btn" class="sp-tool-btn active" type="button">Grid</button>
+        <button id="sp-undo-btn" class="sp-tool-btn" type="button">↶ Undo</button>
+        <button id="sp-clear-btn" class="sp-tool-btn" type="button">Clear</button>
+      </div>
+      <div id="sp-canvas-wrap" class="sp-canvas-wrap grid-bg">
+        <canvas id="scratchpad-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bookmarks Modal -->
+  <div id="bookmarks-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Saved Questions">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>★ Saved Bookmarks</h3>
+        <button id="close-bookmarks-btn" class="secondary-btn" style="padding: 6px 12px;" type="button">✕</button>
+      </div>
+      <button id="practice-bookmarks-btn" class="primary-btn full-width hidden" type="button">Practice Saved Questions →</button>
+      <div id="bookmarks-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Daily Goal, Streak & XP Rank Modal -->
+  <div id="progress-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Your Progress and XP">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>🏆 Your Mathsगुरु Progress</h3>
+        <button id="close-progress-btn" class="secondary-btn" style="padding: 6px 12px;" type="button">✕</button>
+      </div>
+      <div id="progress-content" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+  </div>
+
   <div id="cheat-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Shortcuts and Formulas">
     <div class="modal-card">
       <div class="modal-head">
@@ -6370,12 +7147,1324 @@
       }, { passive: true });
     })();
 
-    // --- Register Service Worker for PWA & Offline Support ---
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+
+    // --- Photo Question Doubt Solver (AI Gemini Vision + Developer Queue) ---
+    (function initPhotoDoubtSolver() {
+      const DOUBTS_KEY = "mathsguru_doubts_v1";
+      const API_KEY_STORE = "mathsguru_gemini_api_key_v1";
+      const DEV_WA_KEY = "mathsguru_dev_whatsapp_v1";
+
+      const modal = document.getElementById("doubt-modal");
+      const openBtns = [document.getElementById("ask-doubt-btn"), document.getElementById("home-ask-btn")].filter(Boolean);
+      const closeBtn = document.getElementById("close-doubt-btn");
+      const tabAsk = document.getElementById("dtab-ask");
+      const tabList = document.getElementById("dtab-list");
+      const tabDev = document.getElementById("dtab-dev");
+      const panelAsk = document.getElementById("dpanel-ask");
+      const panelList = document.getElementById("dpanel-list");
+      const panelDev = document.getElementById("dpanel-dev");
+      const countBadge = document.getElementById("doubt-count-badge");
+
+      const fileInput = document.getElementById("doubt-file-input");
+      const previewWrap = document.getElementById("doubt-preview-wrap");
+      const previewImg = document.getElementById("doubt-preview-img");
+      const clearImgBtn = document.getElementById("doubt-clear-img-btn");
+      const topicSelect = document.getElementById("doubt-topic-select");
+      const noteInput = document.getElementById("doubt-note-input");
+      const apiKeyInput = document.getElementById("doubt-api-key-input");
+      const saveKeyBtn = document.getElementById("doubt-save-key-btn");
+      const aiSolveBtn = document.getElementById("doubt-ai-solve-btn");
+      const sendDevBtn = document.getElementById("doubt-send-dev-btn");
+      const statusMsg = document.getElementById("doubt-status-msg");
+      const aiResult = document.getElementById("doubt-ai-result");
+      const listContainer = document.getElementById("doubt-list-container");
+      const devWaInput = document.getElementById("dev-whatsapp-input");
+      const devSaveWaBtn = document.getElementById("dev-save-wa-btn");
+      const devList = document.getElementById("doubt-dev-list");
+
+      let currentImgDataUrl = "";
+      let lastAISolved = null;
+
+      function loadDoubts() {
+        try { return JSON.parse(localStorage.getItem(DOUBTS_KEY) || "[]"); } catch (_) { return []; }
+      }
+      function saveDoubts(arr) {
+        try { localStorage.setItem(DOUBTS_KEY, JSON.stringify(arr.slice(0, 30))); } catch (_) {}
+        countBadge.textContent = String(arr.length);
+      }
+      function getApiKey() {
+        try { return localStorage.getItem(API_KEY_STORE) || ""; } catch (_) { return ""; }
+      }
+      function getDevWa() {
+        try { return localStorage.getItem(DEV_WA_KEY) || ""; } catch (_) { return ""; }
+      }
+      function showStatus(msg, kind) {
+        statusMsg.textContent = msg;
+        statusMsg.className = "doubt-status-msg" + (kind ? " " + kind : "");
+        statusMsg.classList.remove("hidden");
+      }
+      function esc(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function switchTab(which) {
+        [tabAsk, tabList, tabDev].forEach((b) => b.classList.remove("active"));
+        [panelAsk, panelList, panelDev].forEach((p) => p.classList.add("hidden"));
+        if (which === "ask") { tabAsk.classList.add("active"); panelAsk.classList.remove("hidden"); }
+        if (which === "list") { tabList.classList.add("active"); panelList.classList.remove("hidden"); renderMyDoubts(); }
+        if (which === "dev") { tabDev.classList.add("active"); panelDev.classList.remove("hidden"); renderDevPanel(); }
+      }
+
+      function compressImageFile(file, cb) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 960;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const c = document.createElement("canvas");
+            c.width = w; c.height = h;
+            const ctx = c.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            cb(c.toDataURL("image/jpeg", 0.78));
+          };
+          img.onerror = () => cb(String(ev.target.result || ""));
+          img.src = String(ev.target.result || "");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function openOnAITeacherPaper(d) {
+        if (typeof openAIVideoExplanation !== "function") return;
+        const fakeItem = {
+          q: {
+            tagEn: d.topic || "Uploaded Question",
+            tagHi: d.topic || "अपलोड किया गया प्रश्न",
+            promptEn: d.question || d.note || "Uploaded Question Image",
+            promptHi: d.question || d.note || "अपलोड किया गया प्रश्न चित्र",
+            solEn: d.solEn || d.solution || "",
+            solHi: d.solHi || d.solution || "",
+            shortcutEn: d.shortcut || "Review the key formula in the detailed steps above.",
+            shortcutHi: d.shortcut || "ऊपर दिए गए चरणों के मुख्य सूत्र का उपयोग करें।",
+            answer: d.answer || "See Solution"
+          },
+          chosen: d.sourceLabel || "Uploaded",
+          isCorrect: true,
+          timeSec: "0.0"
+        };
+        modal.classList.add("hidden");
+        openAIVideoExplanation(fakeItem);
+      }
+
+      function renderMyDoubts() {
+        const list = loadDoubts();
+        countBadge.textContent = String(list.length);
+        if (!list.length) {
+          listContainer.innerHTML = `<div class="doubt-status-msg">No saved doubts yet. Upload a question photo on the first tab!</div>`;
+          return;
+        }
+        listContainer.innerHTML = list.map((d, idx) => `
+          <div class="doubt-item-card">
+            <div class="doubt-item-head">
+              <strong>${esc(d.topic)} • <span style="color:#64748b;font-weight:500;">${esc(d.time)}</span></strong>
+              <span class="doubt-badge ${d.status === "answered" ? "answered" : "pending"}">${d.status === "answered" ? "✓ Answered (" + esc(d.answeredBy || "AI/Dev") + ")" : "⏳ Pending Developer Reply"}</span>
+            </div>
+            <div class="doubt-item-body">
+              ${d.image ? `<img src="${d.image}" class="doubt-thumb" alt="Doubt photo" />` : ""}
+              <div style="flex:1;min-width:160px;font-size:0.86rem;">
+                <div><strong>Note:</strong> ${esc(d.note || "Photo question")}</div>
+                ${d.status === "answered" ? `<div style="margin-top:6px;"><strong>Answer:</strong> ${esc(d.answer)}</div>` : ""}
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                  ${d.status === "answered" ? `<button class="primary-btn" data-open-paper="${idx}" type="button" style="padding:5px 10px;font-size:0.78rem;">📓 Open on Paper</button>` : ""}
+                  <button class="secondary-btn" data-del-doubt="${idx}" type="button" style="padding:5px 10px;font-size:0.78rem;">Delete</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join("");
+        listContainer.querySelectorAll("[data-open-paper]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const d = loadDoubts()[Number(btn.dataset.openPaper)];
+            if (d) openOnAITeacherPaper(d);
+          });
+        });
+        listContainer.querySelectorAll("[data-del-doubt]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const arr = loadDoubts();
+            arr.splice(Number(btn.dataset.delDoubt), 1);
+            saveDoubts(arr);
+            renderMyDoubts();
+          });
+        });
+      }
+
+      function renderDevPanel() {
+        devWaInput.value = getDevWa();
+        const list = loadDoubts();
+        if (!list.length) {
+          devList.innerHTML = `<div class="doubt-status-msg">No student doubts in the queue yet.</div>`;
+          return;
+        }
+        devList.innerHTML = list.map((d, idx) => `
+          <div class="doubt-item-card">
+            <div class="doubt-item-head">
+              <strong>#${list.length - idx} • ${esc(d.topic)}</strong>
+              <span class="doubt-badge ${d.status === "answered" ? "answered" : "pending"}">${d.status === "answered" ? "Answered" : "Pending"}</span>
+            </div>
+            <div class="doubt-item-body">
+              ${d.image ? `<img src="${d.image}" class="doubt-thumb" alt="Student question" />` : ""}
+              <div style="flex:1;min-width:190px;display:flex;flex-direction:column;gap:6px;">
+                <div style="font-size:0.84rem;">${esc(d.note || "(No extra text)")}</div>
+                <textarea class="doubt-textarea" id="dev-sol-${idx}" rows="3" placeholder="Write step-by-step Detailed Solution (use new lines for each step)...">${esc(d.solution || "")}</textarea>
+                <input class="doubt-input" id="dev-sc-${idx}" type="text" placeholder="Shortcut Method (optional)" value="${esc(d.shortcut || "")}" />
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <input class="doubt-input" id="dev-ans-${idx}" type="text" style="flex:1;min-width:120px;" placeholder="Final Answer" value="${esc(d.answer || "")}" />
+                  <button class="primary-btn" data-dev-save="${idx}" type="button" style="padding:6px 12px;font-size:0.8rem;">Publish Reply</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join("");
+        devList.querySelectorAll("[data-dev-save]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.devSave);
+            const arr = loadDoubts();
+            if (!arr[idx]) return;
+            const solVal = document.getElementById("dev-sol-" + idx).value.trim();
+            const scVal = document.getElementById("dev-sc-" + idx).value.trim();
+            const ansVal = document.getElementById("dev-ans-" + idx).value.trim();
+            if (!solVal || !ansVal) return;
+            arr[idx].solution = solVal;
+            arr[idx].solEn = solVal;
+            arr[idx].solHi = solVal;
+            arr[idx].shortcut = scVal;
+            arr[idx].answer = ansVal;
+            arr[idx].status = "answered";
+            arr[idx].answeredBy = "Developer";
+            saveDoubts(arr);
+            renderDevPanel();
+          });
+        });
+      }
+
+      async function solveWithGeminiVision() {
+        const key = getApiKey();
+        if (!currentImgDataUrl && !noteInput.value.trim()) {
+          showStatus("Please upload a question photo or type the question first.", "err");
+          return;
+        }
+        if (!key) {
+          showStatus("No Gemini API key saved yet. Add a free key above for instant AI photo solving, or tap 'Ask Developer' to submit your doubt.", "err");
+          return;
+        }
+        const isHi = (typeof currentLang !== "undefined" && currentLang === "hi");
+        const promptText = `You are Mathsगुरु, an expert Indian competitive-exam maths teacher. Solve the question shown in the image${noteInput.value.trim() ? " (student note: " + noteInput.value.trim() + ")" : ""} in ${isHi ? "Hindi" : "English"}.
+Return strictly valid JSON with keys: "question", "detailed_solution" (newline-separated lines with ZERO skipped steps), "shortcut_method", "final_answer".`;
+
+        const parts = [{ text: promptText }];
+        if (currentImgDataUrl && currentImgDataUrl.includes(",")) {
+          const base64 = currentImgDataUrl.split(",")[1];
+          parts.push({ inline_data: { mime_type: "image/jpeg", data: base64 } });
+        }
+
+        aiSolveBtn.disabled = true;
+        showStatus("✨ Reading image and solving step by step...", "");
+        aiResult.classList.add("hidden");
+
+        try {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`;
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig: { temperature: 0.2 }
+            })
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const rawText = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "";
+          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+          let parsed = null;
+          if (jsonMatch) {
+            try { parsed = JSON.parse(jsonMatch[0]); } catch (_) {}
+          }
+          const solObj = parsed ? {
+            question: parsed.question || noteInput.value.trim() || "Photo Question",
+            solution: String(parsed.detailed_solution || "").trim(),
+            shortcut: String(parsed.shortcut_method || "").trim(),
+            answer: String(parsed.final_answer || "See Solution").trim()
+          } : {
+            question: noteInput.value.trim() || "Photo Question",
+            solution: rawText.trim(),
+            shortcut: "Check the simplified step in the solution above.",
+            answer: "See Solution"
+          };
+
+          const arr = loadDoubts();
+          const rec = {
+            topic: topicSelect.value,
+            note: noteInput.value.trim(),
+            question: solObj.question,
+            image: currentImgDataUrl,
+            solution: solObj.solution,
+            solEn: solObj.solution,
+            solHi: solObj.solution,
+            shortcut: solObj.shortcut,
+            answer: solObj.answer,
+            status: "answered",
+            answeredBy: "AI",
+            sourceLabel: "AI Solved",
+            time: new Date().toLocaleString()
+          };
+          arr.unshift(rec);
+          saveDoubts(arr);
+          lastAISolved = rec;
+
+          aiResult.innerHTML = `
+            <div><strong>Q:</strong> ${esc(rec.question)}</div>
+            <div><strong>📘 Detailed Solution:</strong><br>${esc(rec.solution).replace(/\n/g, "<br>")}</div>
+            <div><strong>⚡ Shortcut Method:</strong><br>${esc(rec.shortcut)}</div>
+            <div><strong>✅ Final Answer:</strong> <strong style="color:#16a34a;">${esc(rec.answer)}</strong></div>
+            <button id="doubt-open-paper-btn" class="primary-btn" type="button" style="margin-top:4px;">📓 Watch AI Teacher Solve on Paper</button>
+          `;
+          aiResult.classList.remove("hidden");
+          document.getElementById("doubt-open-paper-btn").addEventListener("click", () => openOnAITeacherPaper(lastAISolved));
+          showStatus("Solved! Saved to My Doubts.", "ok");
+        } catch (err) {
+          showStatus("Could not reach AI service (" + err.message + "). Check your API key/internet, or tap 'Ask Developer' to save your doubt.", "err");
+        } finally {
+          aiSolveBtn.disabled = false;
+        }
+      }
+
+      function sendToDeveloper() {
+        if (!currentImgDataUrl && !noteInput.value.trim()) {
+          showStatus("Please upload a question photo or type your question first.", "err");
+          return;
+        }
+        const arr = loadDoubts();
+        const rec = {
+          topic: topicSelect.value,
+          note: noteInput.value.trim(),
+          image: currentImgDataUrl,
+          solution: "",
+          shortcut: "",
+          answer: "",
+          status: "pending",
+          answeredBy: "Developer",
+          sourceLabel: "Developer",
+          time: new Date().toLocaleString()
+        };
+        arr.unshift(rec);
+        saveDoubts(arr);
+        const wa = getDevWa().replace(/\D/g, "");
+        if (wa) {
+          const msg = encodeURIComponent(`Mathsगुरु Doubt (${rec.topic}): ${rec.note || "Sending question photo below."}`);
+          showStatus("Saved to My Doubts & Developer Panel! Opening WhatsApp link...", "ok");
+          aiResult.innerHTML = `<a class="primary-btn" style="text-align:center;text-decoration:none;display:block;" href="https://wa.me/${wa}?text=${msg}" target="_blank" rel="noopener">💬 Send Doubt on WhatsApp</a><span style="font-size:0.78rem;color:#64748b;">Attach your question screenshot in WhatsApp so the developer can reply directly.</span>`;
+          aiResult.classList.remove("hidden");
+        } else {
+          showStatus("Saved to My Doubts & Developer Panel! Open the Developer Panel tab to write a reply or add your WhatsApp number.", "ok");
+          aiResult.classList.add("hidden");
+        }
+      }
+
+      openBtns.forEach((b) => b.addEventListener("click", () => {
+        apiKeyInput.value = getApiKey();
+        countBadge.textContent = String(loadDoubts().length);
+        statusMsg.classList.add("hidden");
+        switchTab("ask");
+        modal.classList.remove("hidden");
+      }));
+      closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
+      modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+      tabAsk.addEventListener("click", () => switchTab("ask"));
+      tabList.addEventListener("click", () => switchTab("list"));
+      tabDev.addEventListener("click", () => switchTab("dev"));
+
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        compressImageFile(file, (dataUrl) => {
+          currentImgDataUrl = dataUrl;
+          previewImg.src = dataUrl;
+          previewWrap.classList.remove("hidden");
+          showStatus("Photo ready! Tap 'Solve with AI Now' or 'Ask Developer'.", "ok");
+        });
       });
+      clearImgBtn.addEventListener("click", () => {
+        currentImgDataUrl = "";
+        fileInput.value = "";
+        previewImg.src = "";
+        previewWrap.classList.add("hidden");
+      });
+      saveKeyBtn.addEventListener("click", () => {
+        try { localStorage.setItem(API_KEY_STORE, apiKeyInput.value.trim()); } catch (_) {}
+        showStatus(apiKeyInput.value.trim() ? "Gemini API key saved on this device." : "API key cleared.", "ok");
+      });
+      devSaveWaBtn.addEventListener("click", () => {
+        try { localStorage.setItem(DEV_WA_KEY, devWaInput.value.trim()); } catch (_) {}
+        devSaveWaBtn.textContent = "Saved ✓";
+        setTimeout(() => (devSaveWaBtn.textContent = "Save"), 1400);
+      });
+      aiSolveBtn.addEventListener("click", solveWithGeminiVision);
+      sendDevBtn.addEventListener("click", sendToDeveloper);
+      countBadge.textContent = String(loadDoubts().length);
+    })();
+
+
+    // --- Pro Interactive Upgrades: Bottom Nav, Scratchpad, Bookmarks, Progress/XP, Confetti, Score Card PNG, Weak Drill, Haptics & Telegram ---
+    (function initProUpgrades() {
+      const BM_KEY = "mathsguru_bookmarks_v1";
+      const PROG_KEY = "mathsguru_progress_v1";
+      const TG_TOK_KEY = "mathsguru_tg_token_v1";
+      const TG_CHAT_KEY = "mathsguru_tg_chat_v1";
+
+      function todayISO() {
+        const d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+      function vibrateSafe(pat) {
+        try { if (navigator.vibrate) navigator.vibrate(pat); } catch (_) {}
+      }
+      function loadBookmarks() {
+        try { return JSON.parse(localStorage.getItem(BM_KEY) || "[]"); } catch (_) { return []; }
+      }
+      function saveBookmarks(list) {
+        try { localStorage.setItem(BM_KEY, JSON.stringify(list.slice(0, 80))); } catch (_) {}
+        updateBookmarkUI();
+      }
+      function isBookmarked(q) {
+        if (!q) return false;
+        return loadBookmarks().some((b) => b.promptEn === q.promptEn);
+      }
+      function toggleBookmark(q) {
+        if (!q) return;
+        let list = loadBookmarks();
+        if (list.some((b) => b.promptEn === q.promptEn)) list = list.filter((b) => b.promptEn !== q.promptEn);
+        else list.unshift(q);
+        saveBookmarks(list);
+      }
+      function updateBookmarkUI() {
+        const list = loadBookmarks();
+        const badge = document.getElementById("bnav-bm-badge");
+        if (badge) {
+          badge.textContent = String(list.length);
+          badge.classList.toggle("hidden", list.length === 0);
+        }
+        const bmBtn = document.getElementById("bookmark-btn");
+        if (bmBtn && typeof currentQuestion !== "undefined" && currentQuestion) {
+          const saved = isBookmarked(currentQuestion);
+          bmBtn.classList.toggle("saved", saved);
+          bmBtn.textContent = saved ? "★ Saved" : "☆ Save";
+        }
+      }
+
+      // Progress / Daily Goal / Streak / XP
+      function loadProgress() {
+        try {
+          const def = { xp: 0, dailyGoal: 20, days: {}, totalAnswered: 0, totalCorrect: 0 };
+          return Object.assign(def, JSON.parse(localStorage.getItem(PROG_KEY) || "{}"));
+        } catch (_) { return { xp: 0, dailyGoal: 20, days: {}, totalAnswered: 0, totalCorrect: 0 }; }
+      }
+      function saveProgress(p) {
+        try { localStorage.setItem(PROG_KEY, JSON.stringify(p)); } catch (_) {}
+      }
+      function getRankInfo(xp) {
+        if (xp >= 2500) return { title: "Mathsगुरु", next: 5000, icon: "👑" };
+        if (xp >= 1000) return { title: "Speed Master", next: 2500, icon: "⚡" };
+        if (xp >= 400) return { title: "Quant Pro", next: 1000, icon: "🔥" };
+        if (xp >= 120) return { title: "Aspirant", next: 400, icon: "🎯" };
+        return { title: "Learner", next: 120, icon: "🌱" };
+      }
+      function recordAnswerProgress(isCorrect) {
+        const p = loadProgress();
+        const key = todayISO();
+        p.days[key] = (p.days[key] || 0) + 1;
+        p.totalAnswered++;
+        if (isCorrect) { p.totalCorrect++; p.xp += 10; }
+        else { p.xp += 3; }
+        saveProgress(p);
+      }
+
+      // Hook handleAnswer for Haptics, XP Progress & Bookmark state
+      if (typeof handleAnswer === "function") {
+        const origHandleAnswer = handleAnswer;
+        handleAnswer = function (clickedBtn, chosenValue) {
+          const wasAnswered = typeof questionAnswered !== "undefined" ? questionAnswered : true;
+          origHandleAnswer.apply(this, arguments);
+          if (!wasAnswered && typeof questionAnswered !== "undefined" && questionAnswered && typeof currentQuestion !== "undefined" && currentQuestion) {
+            const ok = chosenValue === currentQuestion.answer;
+            recordAnswerProgress(ok);
+            vibrateSafe(ok ? 20 : [30, 40, 30]);
+          }
+        };
+      }
+
+      // Confetti Burst
+      function launchConfetti() {
+        const canvas = document.getElementById("confetti-canvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ["#4f46e5", "#22c55e", "#f59e0b", "#ec4899", "#38bdf8", "#a855f7"];
+        const pieces = Array.from({ length: 85 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -10 - Math.random() * 140,
+          w: 7 + Math.random() * 6,
+          h: 5 + Math.random() * 6,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4.5,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.2,
+          c: colors[Math.floor(Math.random() * colors.length)]
+        }));
+        let frame = 0;
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach((p) => {
+            p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.c;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          frame++;
+          if (frame < 120) requestAnimationFrame(draw);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        requestAnimationFrame(draw);
+      }
+
+      // Enhance showResults with Confetti, Animated Count-Up, Visual Chapter Bars & Weakest Chapter Drill
+      let weakestChapterQs = [];
+      if (typeof showResults === "function") {
+        const origShowResults = showResults;
+        showResults = function () {
+          origShowResults.apply(this, arguments);
+          const attempted = history.length;
+          const acc = attempted ? Math.round((score / attempted) * 100) : 0;
+          if (attempted >= 3 && acc >= 80) launchConfetti();
+
+          // Visual accuracy & speed bars in #chapter-breakdown
+          const bd = document.getElementById("chapter-breakdown");
+          const drillBtn = document.getElementById("drill-weakest-btn");
+          if (bd && history.length) {
+            const map = {};
+            history.forEach((h) => {
+              const ch = (h.q && (currentLang === "hi" ? (h.q.tagHi || h.q.tagEn) : h.q.tagEn)) || "General";
+              if (!map[ch]) map[ch] = { right: 0, total: 0, sec: 0, qs: [] };
+              map[ch].total++;
+              map[ch].sec += Number(h.timeSec || 0);
+              if (h.isCorrect) map[ch].right++;
+              map[ch].qs.push(h.q);
+            });
+            const rows = Object.entries(map).map(([name, st]) => ({
+              name,
+              pct: Math.round((st.right / st.total) * 100),
+              avgSec: (st.sec / st.total).toFixed(1),
+              right: st.right,
+              total: st.total,
+              qs: st.qs
+            })).sort((a, b) => a.pct - b.pct);
+            bd.innerHTML = `<div style="font-weight:800;margin-bottom:6px;font-size:0.86rem;">${currentLang === "hi" ? "अध्याय-वार सटीकता व गति" : "Chapter-Wise Accuracy & Speed"}</div>` +
+              rows.map((r) => {
+                const col = r.pct >= 75 ? "#22c55e" : (r.pct >= 45 ? "#f59e0b" : "#ef4444");
+                return `<div class="ch-bar-row">
+                  <div class="ch-bar-top"><strong>${r.name}</strong><span>${r.right}/${r.total} (${r.pct}%) • ⏱ ${r.avgSec}s/Q</span></div>
+                  <div class="ch-bar-track"><div class="ch-bar-fill" style="width:${r.pct}%;background:${col};"></div></div>
+                </div>`;
+              }).join("");
+            bd.classList.remove("hidden");
+            if (drillBtn && rows.length) {
+              weakestChapterQs = rows[0].qs;
+              drillBtn.classList.remove("hidden");
+              drillBtn.textContent = currentLang === "hi"
+                ? `🎯 सबसे कमजोर टॉपिक दोहराएँ (${rows[0].pct}%)`
+                : `🎯 Drill Weakest Topic (${rows[0].pct}%)`;
+            }
+          } else if (drillBtn) {
+            drillBtn.classList.add("hidden");
+          }
+        };
+      }
+
+      const drillWeakBtn = document.getElementById("drill-weakest-btn");
+      if (drillWeakBtn) {
+        drillWeakBtn.addEventListener("click", () => {
+          if (!weakestChapterQs.length) return;
+          isMistakeMode = false;
+          isReattempt = true;
+          quizQuestions = weakestChapterQs.slice();
+          usedSignatures = new Set();
+          startQuiz();
+        });
+      }
+
+      // Shareable Score Card PNG Generator
+      const shareBtn = document.getElementById("share-scorecard-btn");
+      if (shareBtn) {
+        shareBtn.addEventListener("click", () => {
+          const attempted = history.length;
+          const acc = attempted ? Math.round((score / attempted) * 100) : 0;
+          const p = loadProgress();
+          const rank = getRankInfo(p.xp);
+          const c = document.createElement("canvas");
+          c.width = 720; c.height = 420;
+          const ctx = c.getContext("2d");
+          const grad = ctx.createLinearGradient(0, 0, 720, 420);
+          grad.addColorStop(0, "#1e1b4b"); grad.addColorStop(0.55, "#312e81"); grad.addColorStop(1, "#0f172a");
+          ctx.fillStyle = grad; ctx.fillRect(0, 0, 720, 420);
+          ctx.strokeStyle = "rgba(165,180,252,0.45)"; ctx.lineWidth = 4;
+          ctx.strokeRect(18, 18, 684, 384);
+          ctx.fillStyle = "#fde047"; ctx.font = "bold 36px sans-serif";
+          ctx.fillText("Mathsगुरु", 44, 78);
+          ctx.fillStyle = "#c7d2fe"; ctx.font = "20px sans-serif";
+          ctx.fillText("Exam Practice Score Card • " + new Date().toLocaleDateString(), 44, 112);
+          ctx.fillStyle = "#ffffff"; ctx.font = "bold 64px sans-serif";
+          ctx.fillText(`${score} / ${attempted}`, 44, 210);
+          ctx.fillStyle = acc >= 75 ? "#4ade80" : (acc >= 45 ? "#fbbf24" : "#f87171");
+          ctx.font = "bold 36px sans-serif";
+          ctx.fillText(`${acc}% Accuracy`, 44, 260);
+          ctx.fillStyle = "#e2e8f0"; ctx.font = "22px sans-serif";
+          ctx.fillText(`Marks: ${typeof fmtMarks === "function" ? fmtMarks(totalMarks) : totalMarks}   •   Best Streak: ${bestStreak}`, 44, 315);
+          ctx.fillText(`Rank: ${rank.icon} ${rank.title} (${p.xp} XP)`, 44, 355);
+          c.toBlob((blob) => {
+            if (!blob) return;
+            const file = new File([blob], "MathsGuru_ScoreCard.png", { type: "image/png" });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              navigator.share({ files: [file], title: "Mathsगुरु Score Card" }).catch(() => {});
+            } else {
+              const a = document.createElement("a");
+              a.href = URL.createObjectURL(blob);
+              a.download = "MathsGuru_ScoreCard.png";
+              a.click();
+            }
+          }, "image/png");
+        });
+      }
+
+      // Hook Quiz Bookmark Button + Review Bookmark Button
+      const quizBmBtn = document.getElementById("bookmark-btn");
+      if (quizBmBtn) {
+        quizBmBtn.addEventListener("click", () => {
+          if (typeof currentQuestion !== "undefined" && currentQuestion) {
+            toggleBookmark(currentQuestion);
+            vibrateSafe(15);
+          }
+        });
+      }
+      if (typeof renderReviewItem === "function") {
+        const origRenderReview = renderReviewItem;
+        renderReviewItem = function () {
+          origRenderReview.apply(this, arguments);
+          const item = history[reviewIndex];
+          if (!item) return;
+          const card = reviewCardContainer.querySelector(".review-card");
+          if (card && !card.querySelector(".rev-bm-btn")) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "secondary-btn rev-bm-btn bookmark-btn" + (isBookmarked(item.q) ? " saved" : "");
+            btn.style.marginTop = "8px";
+            btn.style.width = "100%";
+            btn.textContent = isBookmarked(item.q) ? "★ Saved in Bookmarks" : "☆ Save to Bookmarks";
+            btn.addEventListener("click", () => {
+              toggleBookmark(item.q);
+              const s = isBookmarked(item.q);
+              btn.classList.toggle("saved", s);
+              btn.textContent = s ? "★ Saved in Bookmarks" : "☆ Save to Bookmarks";
+            });
+            card.appendChild(btn);
+          }
+        };
+      }
+
+      // Sync bookmark label when rendering a new question
+      if (typeof renderQuestion === "function") {
+        const origRenderQ = renderQuestion;
+        renderQuestion = function () {
+          origRenderQ.apply(this, arguments);
+          updateBookmarkUI();
+        };
+      }
+
+      // Bookmarks Modal
+      const bmModal = document.getElementById("bookmarks-modal");
+      const bmList = document.getElementById("bookmarks-list");
+      const bmPracticeBtn = document.getElementById("practice-bookmarks-btn");
+      function openBookmarksModal() {
+        const list = loadBookmarks();
+        bmPracticeBtn.classList.toggle("hidden", list.length === 0);
+        if (!list.length) {
+          bmList.innerHTML = `<div class="doubt-status-msg">No saved questions yet. Tap <strong>☆ Save</strong> during any quiz or review to bookmark tricky questions!</div>`;
+        } else {
+          bmList.innerHTML = list.map((q, idx) => `
+            <div class="doubt-item-card">
+              <div class="doubt-item-head"><strong>${q.tagEn || "Maths"}</strong><span>Ans: <strong>${q.answer}</strong></span></div>
+              <div style="font-size:0.88rem;">${currentLang === "hi" ? (q.promptHi || q.promptEn) : q.promptEn}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="primary-btn" data-bm-paper="${idx}" type="button" style="padding:5px 10px;font-size:0.78rem;">📓 AI Teacher Paper</button>
+                <button class="secondary-btn" data-bm-del="${idx}" type="button" style="padding:5px 10px;font-size:0.78rem;">Remove</button>
+              </div>
+            </div>
+          `).join("");
+          bmList.querySelectorAll("[data-bm-paper]").forEach((b) => {
+            b.addEventListener("click", () => {
+              const q = loadBookmarks()[Number(b.dataset.bmPaper)];
+              if (q && typeof openAIVideoExplanation === "function") {
+                bmModal.classList.add("hidden");
+                openAIVideoExplanation({ q, chosen: "Saved", isCorrect: true, timeSec: "0.0" });
+              }
+            });
+          });
+          bmList.querySelectorAll("[data-bm-del]").forEach((b) => {
+            b.addEventListener("click", () => {
+              const arr = loadBookmarks();
+              arr.splice(Number(b.dataset.bmDel), 1);
+              saveBookmarks(arr);
+              openBookmarksModal();
+            });
+          });
+        }
+        bmModal.classList.remove("hidden");
+      }
+      document.getElementById("close-bookmarks-btn").addEventListener("click", () => bmModal.classList.add("hidden"));
+      bmModal.addEventListener("click", (e) => { if (e.target === bmModal) bmModal.classList.add("hidden"); });
+      bmPracticeBtn.addEventListener("click", () => {
+        const list = loadBookmarks();
+        if (!list.length) return;
+        bmModal.classList.add("hidden");
+        isMistakeMode = false;
+        isReattempt = true;
+        quizQuestions = list.slice(0, 25);
+        usedSignatures = new Set();
+        startQuiz();
+      });
+
+      // Progress Modal
+      const progModal = document.getElementById("progress-modal");
+      const progContent = document.getElementById("progress-content");
+      function openProgressModal() {
+        const p = loadProgress();
+        const rank = getRankInfo(p.xp);
+        const todayCount = p.days[todayISO()] || 0;
+        const pct = Math.min(100, Math.round((todayCount / Math.max(1, p.dailyGoal)) * 100));
+        const overallAcc = p.totalAnswered ? Math.round((p.totalCorrect / p.totalAnswered) * 100) : 0;
+        const dayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const weekHtml = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(); d.setDate(d.getDate() - i);
+          const iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+          const c = p.days[iso] || 0;
+          weekHtml.push(`<div class="streak-day ${c > 0 ? "hit" : ""}"><span>${dayLabels[d.getDay()]}</span><strong>${c > 0 ? c : "·"}</strong></div>`);
+        }
+        progContent.innerHTML = `
+          <div class="rank-hero-card">
+            <div class="rank-title-row">
+              <div><div style="font-size:1.3rem;font-weight:800;">${rank.icon} ${rank.title}</div><div style="font-size:0.8rem;opacity:0.9;">${p.xp} XP / ${rank.next} XP to next rank</div></div>
+              <span class="rank-pill">Daily Goal: ${todayCount}/${p.dailyGoal} Qs</span>
+            </div>
+            <div class="goal-track"><div class="goal-fill" style="width:${pct}%;"></div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">
+            <div class="cheat-card"><strong>${p.totalAnswered}</strong><br><span style="font-size:0.75rem;">Total Solved</span></div>
+            <div class="cheat-card"><strong>${overallAcc}%</strong><br><span style="font-size:0.75rem;">Overall Acc.</span></div>
+            <div class="cheat-card"><strong>${bestStreak}</strong><br><span style="font-size:0.75rem;">Best Streak</span></div>
+          </div>
+          <div>
+            <div style="font-size:0.82rem;font-weight:700;margin-bottom:6px;">Last 7 Days Activity</div>
+            <div class="streak-week">${weekHtml.join("")}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label for="daily-goal-input" style="font-size:0.82rem;font-weight:700;">Daily Target:</label>
+            <input id="daily-goal-input" type="number" min="5" max="200" value="${p.dailyGoal}" class="doubt-input" style="width:90px;" />
+            <button id="save-goal-btn" class="secondary-btn" type="button" style="padding:7px 12px;">Update</button>
+          </div>
+        `;
+        document.getElementById("save-goal-btn").addEventListener("click", () => {
+          const val = Math.max(5, Math.min(200, Number(document.getElementById("daily-goal-input").value) || 20));
+          const updated = loadProgress(); updated.dailyGoal = val; saveProgress(updated);
+          openProgressModal();
+        });
+        progModal.classList.remove("hidden");
+      }
+      document.getElementById("close-progress-btn").addEventListener("click", () => progModal.classList.add("hidden"));
+      progModal.addEventListener("click", (e) => { if (e.target === progModal) progModal.classList.add("hidden"); });
+
+      // Floating Bottom Navigation Wiring
+      const bnavBtns = document.querySelectorAll(".bnav-btn");
+      function setActiveBnav(key) {
+        bnavBtns.forEach((b) => b.classList.toggle("active", b.dataset.nav === key));
+      }
+      bnavBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.nav;
+          if (key === "home") { showScreen("home", "Home", "होम"); setActiveBnav("home"); }
+          else if (key === "practice") { showScreen("mode", "Step 1 of 5", "चरण 1 / 5"); setActiveBnav("practice"); }
+          else if (key === "ask") { const a = document.getElementById("ask-doubt-btn"); if (a) a.click(); setActiveBnav("ask"); }
+          else if (key === "bookmarks") { openBookmarksModal(); setActiveBnav("bookmarks"); }
+          else if (key === "progress") { openProgressModal(); setActiveBnav("progress"); }
+        });
+      });
+
+      // On-Screen Rough-Work Scratchpad Canvas
+      const spModal = document.getElementById("scratchpad-modal");
+      const spBtn = document.getElementById("scratchpad-btn");
+      const spClose = document.getElementById("close-scratchpad-btn");
+      const spCanvas = document.getElementById("scratchpad-canvas");
+      const spWrap = document.getElementById("sp-canvas-wrap");
+      let spCtx = spCanvas ? spCanvas.getContext("2d") : null;
+      let spDrawing = false;
+      let spColor = "#1e3a8a";
+      let spEraser = false;
+      let spSnapshots = [];
+
+      function resizeScratchpad() {
+        if (!spCanvas || !spWrap) return;
+        const rect = spWrap.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const img = spCanvas.width ? spCanvas.toDataURL() : null;
+        spCanvas.width = rect.width;
+        spCanvas.height = rect.height;
+        if (img && spSnapshots.length) {
+          const el = new Image();
+          el.onload = () => spCtx.drawImage(el, 0, 0, spCanvas.width, spCanvas.height);
+          el.src = img;
+        }
+      }
+      function getSpPos(e) {
+        const r = spCanvas.getBoundingClientRect();
+        const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+        return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+      }
+      if (spCanvas && spCtx) {
+        const startDraw = (e) => {
+          spDrawing = true;
+          spSnapshots.push(spCanvas.toDataURL());
+          if (spSnapshots.length > 20) spSnapshots.shift();
+          const p = getSpPos(e);
+          spCtx.beginPath();
+          spCtx.moveTo(p.x, p.y);
+          spCtx.lineCap = "round";
+          spCtx.lineJoin = "round";
+          spCtx.strokeStyle = spEraser ? "#fffdf7" : spColor;
+          spCtx.lineWidth = spEraser ? 18 : 2.8;
+        };
+        const moveDraw = (e) => {
+          if (!spDrawing) return;
+          e.preventDefault();
+          const p = getSpPos(e);
+          spCtx.lineTo(p.x, p.y);
+          spCtx.stroke();
+        };
+        const endDraw = () => { spDrawing = false; };
+        spCanvas.addEventListener("mousedown", startDraw);
+        spCanvas.addEventListener("mousemove", moveDraw);
+        window.addEventListener("mouseup", endDraw);
+        spCanvas.addEventListener("touchstart", startDraw, { passive: true });
+        spCanvas.addEventListener("touchmove", moveDraw, { passive: false });
+        spCanvas.addEventListener("touchend", endDraw, { passive: true });
+      }
+      if (spBtn) spBtn.addEventListener("click", () => { spModal.classList.remove("hidden"); setTimeout(resizeScratchpad, 60); });
+      if (spClose) spClose.addEventListener("click", () => spModal.classList.add("hidden"));
+      spModal.addEventListener("click", (e) => { if (e.target === spModal) spModal.classList.add("hidden"); });
+      document.querySelectorAll(".sp-color-dot").forEach((dot) => {
+        dot.addEventListener("click", () => {
+          spEraser = false;
+          spColor = dot.dataset.spcolor;
+          document.querySelectorAll(".sp-color-dot").forEach((d) => d.classList.remove("active"));
+          dot.classList.add("active");
+          document.getElementById("sp-eraser-btn").classList.remove("active");
+        });
+      });
+      document.getElementById("sp-eraser-btn").addEventListener("click", (e) => {
+        spEraser = !spEraser;
+        e.currentTarget.classList.toggle("active", spEraser);
+      });
+      document.getElementById("sp-grid-btn").addEventListener("click", (e) => {
+        spWrap.classList.toggle("grid-bg");
+        e.currentTarget.classList.toggle("active", spWrap.classList.contains("grid-bg"));
+      });
+      document.getElementById("sp-undo-btn").addEventListener("click", () => {
+        if (!spSnapshots.length || !spCtx) return;
+        const last = spSnapshots.pop();
+        const el = new Image();
+        el.onload = () => { spCtx.clearRect(0, 0, spCanvas.width, spCanvas.height); spCtx.drawImage(el, 0, 0); };
+        el.src = last;
+      });
+      document.getElementById("sp-clear-btn").addEventListener("click", () => {
+        if (!spCtx) return;
+        spSnapshots.push(spCanvas.toDataURL());
+        spCtx.clearRect(0, 0, spCanvas.width, spCanvas.height);
+      });
+
+      // Desktop / Tablet Extra Keyboard Shortcuts (M = mark, B = bookmark, S = skip)
+      document.addEventListener("keydown", (e) => {
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)) return;
+        if (!screens.quiz || screens.quiz.classList.contains("hidden")) return;
+        const k = e.key.toLowerCase();
+        if (k === "m") { const b = document.getElementById("mark-review-btn"); if (b) b.click(); }
+        else if (k === "b") { const b = document.getElementById("bookmark-btn"); if (b) b.click(); }
+        else if (k === "s") { const b = document.getElementById("skip-btn"); if (b && !b.classList.contains("hidden")) b.click(); }
+      });
+
+      // Optional Telegram Bot Notification Hook (Developer Panel)
+      const tgTokEl = document.getElementById("dev-tg-token");
+      const tgChatEl = document.getElementById("dev-tg-chat");
+      const tgSaveBtn = document.getElementById("dev-save-tg-btn");
+      if (tgTokEl && tgChatEl && tgSaveBtn) {
+        try {
+          tgTokEl.value = localStorage.getItem(TG_TOK_KEY) || "";
+          tgChatEl.value = localStorage.getItem(TG_CHAT_KEY) || "";
+        } catch (_) {}
+        tgSaveBtn.addEventListener("click", () => {
+          try {
+            localStorage.setItem(TG_TOK_KEY, tgTokEl.value.trim());
+            localStorage.setItem(TG_CHAT_KEY, tgChatEl.value.trim());
+          } catch (_) {}
+          tgSaveBtn.textContent = "Saved ✓";
+          setTimeout(() => (tgSaveBtn.textContent = "Save"), 1400);
+        });
+      }
+      const askDevTrigger = document.getElementById("doubt-send-dev-btn");
+      if (askDevTrigger) {
+        askDevTrigger.addEventListener("click", () => {
+          let tok = "", chat = "";
+          try { tok = localStorage.getItem(TG_TOK_KEY) || ""; chat = localStorage.getItem(TG_CHAT_KEY) || ""; } catch (_) {}
+          if (!tok || !chat) return;
+          const note = (document.getElementById("doubt-note-input") || {}).value || "";
+          const topic = (document.getElementById("doubt-topic-select") || {}).value || "Maths";
+          fetch(`https://api.telegram.org/bot${encodeURIComponent(tok)}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: chat, text: `📷 New Mathsगुरु Doubt (${topic})\n${note || "(Photo uploaded in app)"}` })
+          }).catch(() => {});
+        });
+      }
+
+      updateBookmarkUI();
+    })();
+
+    // --- Verified Shift-Wise PYQ Catalog & CSV/JSON Importer ---
+    const SHIFT_STORAGE_KEY = "mathsguru_imported_shifts_v1";
+    const SHIFT_PYQ_CATALOG = {
+      rrb_ntpc: {
+        badgeEn: "7,780 Verified Maths Qs",
+        badgeHi: "7,780 सत्यापित Maths प्रश्न",
+        noteEn: "Exact verified shift counts and official/archive Maths PDF links. Raw question texts aren't bundled yet—import any shift CSV/JSON below to practice it live here.",
+        noteHi: "सत्यापित शिफ्ट संख्या और आधिकारिक/आर्काइव PDF लिंक। कच्चे प्रश्न अभी बंडल नहीं हैं—किसी भी शिफ्ट का CSV/JSON नीचे इम्पोर्ट कर लाइव अभ्यास करें।",
+        sources: [
+          { name: "RRB NTPC 2019 CBT 1 (CEN 01/2019)", meta: "133 shifts × 30 Maths Qs = 3,990 Qs • QMaths", url: "https://rank.qmaths.in/rrb-previous-year-question-paper-pdf-download", label: "Open QMaths" },
+          { name: "RRB NTPC 2019 CBT 2 (CEN 01/2019)", meta: "18 shifts × 35 Maths Qs = 630 Qs • QMaths", url: "https://rank.qmaths.in/rrb-previous-year-question-paper-pdf-download", label: "Open QMaths" },
+          { name: "RRB NTPC Grad 2024 CBT 1 (CEN 05/2024)", meta: "47 shifts × 30 Maths Qs = 1,410 Qs • QMaths", url: "https://rank.qmaths.in/rrb-previous-year-question-paper-pdf-download", label: "Open QMaths" },
+          { name: "RRB NTPC Grad 2024 CBT 2 (CEN 05/2024)", meta: "2 shifts × 35 Maths Qs = 70 Qs • QMaths", url: "https://rank.qmaths.in/rrb-previous-year-question-paper-pdf-download", label: "Open QMaths" },
+          { name: "RRB NTPC Grad 2025 CBT 1 (CEN 06/2025)", meta: "24 shifts × 30 Maths Qs = 720 Qs • QMaths / RBE", url: "https://rank.qmaths.in/rrb-ntpc-graduate-2025-cbt-1-question-paper-pdf-download", label: "Open QMaths" },
+          { name: "RRB NTPC UG 2025 CBT 1 (CEN 07/2025)", meta: "32 shifts × 30 Maths Qs = 960 Qs • Merged Maths PDF", url: "https://rank.qmaths.in/rrb-ntpc-ug-2025-question-paper-pdf-download", label: "Maths PDF" }
+        ]
+      },
+      rrb_je: {
+        badgeEn: "480 Verified Maths Qs",
+        badgeHi: "480 सत्यापित Maths प्रश्न",
+        noteEn: "Verified RRB JE CBT-1 response-sheet shifts from QMaths (also listed on RBE for 2025–26). Import CSV/JSON to run a Maths sectional.",
+        noteHi: "QMaths से सत्यापित RRB JE CBT-1 शिफ्ट (2025–26 RBE पर भी उपलब्ध)। Maths सेक्शनल चलाने के लिए CSV/JSON इम्पोर्ट करें।",
+        sources: [
+          { name: "RRB JE 2024 CBT 1 (CEN 03/2024)", meta: "9 shifts × 30 Maths Qs = 270 Qs • QMaths", url: "https://rank.qmaths.in/rrb-previous-year-question-paper-pdf-download", label: "Open QMaths" },
+          { name: "RRB JE 2025 CBT 1 (CEN 05/2025)", meta: "7 shifts × 30 Maths Qs = 210 Qs • QMaths / RBE", url: "https://rbelearning.com/previous-year", label: "Open RBE" }
+        ]
+      },
+      rpf_si_const: {
+        badgeEn: "525 Verified Maths Qs (SI)",
+        badgeHi: "525 सत्यापित Maths प्रश्न (SI)",
+        noteEn: "RPF SI pattern is 35 Arithmetic Qs/shift. RPF Constable 2024 has 36 shifts on QMaths (separate Maths split not verified yet).",
+        noteHi: "RPF SI में 35 Arithmetic प्रश्न/शिफ्ट। QMaths पर RPF Constable 2024 की 36 शिफ्ट उपलब्ध हैं।",
+        sources: [
+          { name: "RRB RPF SI 2024 (CEN RPF 01/2024)", meta: "15 shifts × 35 Arithmetic Qs = 525 Qs • QMaths", url: "https://rank.qmaths.in/rrb-previous-year-question-paper-pdf-download", label: "Open QMaths" },
+          { name: "RRB RPF Constable 2024", meta: "36 shifts archived • QMaths (Maths split TBD)", url: "https://rank.qmaths.in/rrb-previous-year-question-paper-pdf-download", label: "Open QMaths" }
+        ]
+      },
+      rrb_group_d: {
+        badgeEn: "1,200 Verified Maths Qs",
+        badgeHi: "1,200 सत्यापित Maths प्रश्न",
+        noteEn: "Verified RRB Group D 2025–26 (CEN 09/2025) shift count on RBE with official 25 Maths Qs/shift pattern.",
+        noteHi: "RBE पर सत्यापित RRB Group D 2025–26 (CEN 09/2025) शिफ्ट, 25 Maths प्रश्न/शिफ्ट पैटर्न।",
+        sources: [
+          { name: "RRB Group D 2025–26 (CEN 09/2025)", meta: "48 shifts × 25 Maths Qs = 1,200 Qs • RBE", url: "https://rbelearning.com/previous-year", label: "Open RBE" }
+        ]
+      },
+      ssc_cpo: {
+        badgeEn: "600 Verified Maths Qs",
+        badgeHi: "600 सत्यापित Maths प्रश्न",
+        noteEn: "Verified SSC CPO 2026 Paper-1 shift count on RBE with official 50 Quant Qs/shift pattern.",
+        noteHi: "RBE पर सत्यापित SSC CPO 2026 Paper-1 शिफ्ट, 50 Quant प्रश्न/शिफ्ट पैटर्न।",
+        sources: [
+          { name: "SSC CPO 2026 Paper-1 (T-1)", meta: "12 shifts × 50 Quant Qs = 600 Qs • RBE", url: "https://rbelearning.com/previous-year", label: "Open RBE" }
+        ]
+      },
+      rrb_alp: {
+        badgeEn: "Shifts Listed (Split TBD)",
+        badgeHi: "शिफ्ट उपलब्ध",
+        noteEn: "ALP CBT-1 combines Maths/Reasoning/Science (75 Qs total), so no fixed Maths-only split is assigned automatically.",
+        noteHi: "ALP CBT-1 में Maths/Reasoning/Science संयुक्त (75 प्रश्न) होते हैं, इसलिए अलग Maths संख्या नहीं जोड़ी गई।",
+        sources: [
+          { name: "RRB ALP CBT 1 (2024–25)", meta: "25 shifts on QMaths • 20 shifts on RBE", url: "https://rank.qmaths.in/rrb-previous-year-question-paper-pdf-download", label: "Open QMaths" },
+          { name: "RRB Technician Gr I & III (2024–26)", meta: "49 shifts on QMaths • 22 shifts on RBE", url: "https://rbelearning.com/previous-year", label: "Open RBE" }
+        ]
+      },
+      ssc_cgl: {
+        badgeEn: "Archive Linked",
+        badgeHi: "आर्काइव लिंक",
+        noteEn: "No fixed shift total was returned in our public lookup—download a shift PDF from SSC Portal and import CSV/JSON below.",
+        noteHi: "कुल शिफ्ट संख्या सार्वजनिक स्निपेट में नहीं मिली—SSC Portal से PDF लेकर नीचे CSV/JSON इम्पोर्ट करें।",
+        sources: [
+          { name: "SSC CGL Previous Year Archive (2010–present)", meta: "Compiled papers • SSC Portal", url: "https://sscportal.in/cgl/papers", label: "Open Archive" }
+        ]
+      },
+      ssc_chsl: {
+        badgeEn: "Paid Archive Linked",
+        badgeHi: "पेड आर्काइव लिंक",
+        noteEn: "Testbook lists 615 Full + 4,413 Subject PYPs (Pass-locked). You can import your own CSV/JSON shifts directly below.",
+        noteHi: "Testbook पर 615 फुल + 4,413 सब्जेक्ट PYP (Pass-लॉक्ड)। आप नीचे अपनी CSV/JSON शिफ्ट इम्पोर्ट कर सकते हैं।",
+        sources: [
+          { name: "SSC CHSL Previous Year Papers", meta: "615 full + 4,413 subject PYPs • Testbook", url: "https://testbook.com/ssc-chsl/previous-year-papers", label: "Open Testbook" }
+        ]
+      },
+      teaching: {
+        badgeEn: "Official Archive",
+        badgeHi: "आधिकारिक आर्काइव",
+        noteEn: "Official CTET Paper 1 & 2 shift PDFs are publicly archived. Import any extracted Maths set below.",
+        noteHi: "CTET Paper 1 व 2 के आधिकारिक शिफ्ट PDF सार्वजनिक हैं। नीचे Maths सेट इम्पोर्ट करें।",
+        sources: [
+          { name: "CTET Official Question Paper Archive", meta: "Paper 1 & 2 PDFs • ctet.nic.in", url: "https://ctet.nic.in/archive/", label: "Open CTET" }
+        ]
+      },
+      bank_po: {
+        badgeEn: "Memory-Based PDFs",
+        badgeHi: "मेमोरी-बेस्ड PDF",
+        noteEn: "Banks do not release official shift PDFs; CareerPower lists 2016–2026 memory-based sets (Prelims Quant pattern: 35 Qs/shift).",
+        noteHi: "बैंक आधिकारिक PDF जारी नहीं करते; CareerPower पर 2016–2026 मेमोरी-बेस्ड सेट मिलते हैं (Prelims Quant: 35 प्रश्न/शिफ्ट)।",
+        sources: [
+          { name: "IBPS PO / SBI PO Memory-Based Archive", meta: "2016–2026 • CareerPower", url: "https://www.careerpower.in/sbi-clerk-previous-year-question-paper.html", label: "Open Archive" }
+        ]
+      },
+      bank_clerk: {
+        badgeEn: "Memory-Based PDFs",
+        badgeHi: "मेमोरी-बेस्ड PDF",
+        noteEn: "Banks do not release official shift PDFs; memory-based sets (2016–2026) are archived on CareerPower.",
+        noteHi: "बैंक आधिकारिक PDF जारी नहीं करते; 2016–2026 मेमोरी-बेस्ड सेट CareerPower पर उपलब्ध हैं।",
+        sources: [
+          { name: "IBPS / SBI Clerk Memory-Based Archive", meta: "2016–2026 • CareerPower", url: "https://www.careerpower.in/sbi-clerk-previous-year-question-paper.html", label: "Open Archive" }
+        ]
+      }
+    };
+
+    function loadImportedShifts() {
+      try {
+        const raw = localStorage.getItem(SHIFT_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (e) { return {}; }
     }
+
+    function saveImportedShifts(all) {
+      try { localStorage.setItem(SHIFT_STORAGE_KEY, JSON.stringify(all)); } catch (e) {}
+    }
+
+    function parseCsvLine(line) {
+      const out = [];
+      let cur = "", inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = !inQ;
+        } else if (ch === ',' && !inQ) {
+          out.push(cur.trim()); cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    function parseImportedQuestions(rawText, shiftLabel, examKey) {
+      const txt = (rawText || "").trim();
+      if (!txt) return { error: "Please paste CSV/JSON text or select a file." };
+      const tag = `${(EXAMS[examKey] && EXAMS[examKey].nameEn) || examKey} • ${shiftLabel}`;
+      let list = [];
+      if (txt.startsWith("[") || txt.startsWith("{")) {
+        let obj;
+        try { obj = JSON.parse(txt); } catch (e) { return { error: "Invalid JSON format." }; }
+        const arr = Array.isArray(obj) ? obj : (Array.isArray(obj.questions) ? obj.questions : null);
+        if (!arr || !arr.length) return { error: "JSON must be a non-empty array of questions." };
+        arr.forEach((item) => {
+          const opts = Array.isArray(item.options) ? item.options.map(String) : [item.optA, item.optB, item.optC, item.optD].filter((x) => x != null && String(x).trim() !== "").map(String);
+          const pEn = String(item.promptEn || item.question || "").trim();
+          const ans = String(item.answer || "").trim();
+          if (!pEn || opts.length < 2 || !ans) return;
+          const finalAns = opts.includes(ans) ? ans : opts[0];
+          list.push({
+            tagEn: String(item.tagEn || tag),
+            tagHi: String(item.tagHi || tag),
+            promptEn: pEn,
+            promptHi: String(item.promptHi || pEn),
+            options: opts,
+            answer: finalAns,
+            explainEn: String(item.explainEn || item.explanation || "Verified imported shift question."),
+            explainHi: String(item.explainHi || item.explainEn || item.explanation || "सत्यापित इम्पोर्ट किया गया शिफ्ट प्रश्न।"),
+            shortcutEn: String(item.shortcutEn || ""),
+            shortcutHi: String(item.shortcutHi || "")
+          });
+        });
+      } else {
+        const lines = txt.split(/\r?\n/).filter((l) => l.trim().length > 0);
+        if (!lines.length) return { error: "No CSV rows found." };
+        const firstCols = parseCsvLine(lines[0]).map((c) => c.toLowerCase());
+        const hasHeader = firstCols.some((c) => c.includes("prompt") || c.includes("question"));
+        const startIdx = hasHeader ? 1 : 0;
+        for (let i = startIdx; i < lines.length; i++) {
+          const c = parseCsvLine(lines[i]);
+          if (c.length < 6) continue;
+          const pEn = c[0], opts = [c[1], c[2], c[3], c[4]].filter((x) => x !== "");
+          const ansRaw = c[5];
+          const finalAns = opts.includes(ansRaw) ? ansRaw : (["A","B","C","D"].includes(ansRaw.toUpperCase()) ? opts[["A","B","C","D"].indexOf(ansRaw.toUpperCase())] : opts[0]);
+          if (!pEn || opts.length < 2) continue;
+          list.push({
+            tagEn: tag,
+            tagHi: tag,
+            promptEn: pEn,
+            promptHi: c[8] || pEn,
+            options: opts,
+            answer: finalAns,
+            explainEn: c[6] || "Verified imported shift question.",
+            explainHi: c[9] || c[6] || "सत्यापित इम्पोर्ट किया गया शिफ्ट प्रश्न।",
+            shortcutEn: c[7] || "",
+            shortcutHi: c[7] || ""
+          });
+        }
+      }
+      if (!list.length) return { error: "No valid questions parsed. Check columns (promptEn, optA..optD, answer)." };
+      return { questions: list };
+    }
+
+    function renderShiftPyqPanel(examKey) { return; // removed
+
+      const panel = document.getElementById("shift-pyq-panel");
+      if (!panel) return;
+      const titleEl = document.getElementById("shift-pyq-title");
+      const badgeEl = document.getElementById("shift-pyq-badge");
+      const noteEl = document.getElementById("shift-pyq-note");
+      const savedEl = document.getElementById("shift-saved-list");
+      const srcEl = document.getElementById("shift-source-list");
+      const isHi = currentLang === "hi";
+      const ex = EXAMS[examKey];
+      const info = SHIFT_PYQ_CATALOG[examKey];
+
+      if (titleEl) {
+        titleEl.textContent = isHi
+          ? `शिफ्ट-वाइज़ PYQ लाइब्रेरी • ${(ex && ex.nameHi) || examKey}`
+          : `Shift-Wise PYQ Library • ${(ex && ex.nameEn) || examKey}`;
+      }
+
+      const allImported = loadImportedShifts();
+      const savedShifts = Array.isArray(allImported[examKey]) ? allImported[examKey] : [];
+      if (savedEl) {
+        savedEl.innerHTML = "";
+        savedShifts.forEach((sh, idx) => {
+          const row = document.createElement("div");
+          row.className = "shift-saved-item";
+          const meta = document.createElement("div");
+          meta.className = "shift-source-info";
+          meta.innerHTML = `<span class="shift-source-name"></span><span class="shift-source-meta"></span>`;
+          meta.querySelector(".shift-source-name").textContent = sh.label;
+          meta.querySelector(".shift-source-meta").textContent = `${sh.questions.length} ${isHi ? "आयातित Maths प्रश्न" : "imported Maths Qs"}`;
+          const btns = document.createElement("div");
+          btns.style.display = "flex";
+          btns.style.gap = "6px";
+          const startBtn = document.createElement("button");
+          startBtn.type = "button";
+          startBtn.className = "shift-btn primary";
+          startBtn.textContent = isHi ? "▶ शुरू करें" : "▶ Start";
+          startBtn.addEventListener("click", () => {
+            quizQuestions = sh.questions.slice();
+            totalQuestions = quizQuestions.length;
+            isReattempt = true;
+            isMistakeMode = false;
+            startQuiz();
+          });
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "shift-btn danger";
+          delBtn.textContent = "🗑";
+          delBtn.addEventListener("click", () => {
+            const latest = loadImportedShifts();
+            if (Array.isArray(latest[examKey])) {
+              latest[examKey].splice(idx, 1);
+              saveImportedShifts(latest);
+            }
+            renderShiftPyqPanel(examKey);
+          });
+          btns.appendChild(startBtn);
+          btns.appendChild(delBtn);
+          row.appendChild(meta);
+          row.appendChild(btns);
+          savedEl.appendChild(row);
+        });
+      }
+
+      if (info) {
+        if (badgeEl) {
+          badgeEl.classList.remove("hidden");
+          badgeEl.textContent = isHi ? info.badgeHi : info.badgeEn;
+        }
+        if (noteEl) noteEl.textContent = isHi ? info.noteHi : info.noteEn;
+        if (srcEl) {
+          srcEl.innerHTML = "";
+          info.sources.forEach((s) => {
+            const row = document.createElement("div");
+            row.className = "shift-source-row";
+            const infoDiv = document.createElement("div");
+            infoDiv.className = "shift-source-info";
+            const nm = document.createElement("span");
+            nm.className = "shift-source-name";
+            nm.textContent = s.name;
+            const mt = document.createElement("span");
+            mt.className = "shift-source-meta";
+            mt.textContent = s.meta;
+            infoDiv.appendChild(nm);
+            infoDiv.appendChild(mt);
+            const a = document.createElement("a");
+            a.className = "shift-source-link";
+            a.href = s.url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = s.label + " ↗";
+            row.appendChild(infoDiv);
+            row.appendChild(a);
+            srcEl.appendChild(row);
+          });
+        }
+      } else {
+        if (badgeEl) {
+          badgeEl.classList.remove("hidden");
+          badgeEl.textContent = isHi ? "कस्टम इम्पोर्ट तैयार" : "Ready for Import";
+        }
+        if (noteEl) {
+          noteEl.textContent = isHi
+            ? "इस परीक्षा के लिए कोई सत्यापित सार्वजनिक शिफ्ट आर्काइव लिंक अभी सूचीबद्ध नहीं है। आप नीचे अपनी CSV/JSON शिफ्ट अपलोड कर लाइव टेस्ट चला सकते हैं।"
+            : "No verified public shift archive count is listed for this exam yet. Upload or paste a CSV/JSON shift below to practice it live.";
+        }
+        if (srcEl) srcEl.innerHTML = "";
+      }
+    }
+
+    function wireShiftPyqImporter() { return; // removed
+
+      const toggleBtn = document.getElementById("shift-toggle-import-btn");
+      const dlBtn = document.getElementById("shift-dl-template-btn");
+      const box = document.getElementById("shift-import-box");
+      const fileInput = document.getElementById("shift-file-input");
+      const pasteInput = document.getElementById("shift-paste-input");
+      const labelInput = document.getElementById("shift-label-input");
+      const saveBtn = document.getElementById("shift-save-import-btn");
+      const cancelBtn = document.getElementById("shift-cancel-import-btn");
+      const statusEl = document.getElementById("shift-import-status");
+      if (!toggleBtn || !box) return;
+
+      toggleBtn.addEventListener("click", () => {
+        box.classList.toggle("hidden");
+        if (statusEl) statusEl.textContent = "";
+      });
+      if (cancelBtn) cancelBtn.addEventListener("click", () => box.classList.add("hidden"));
+
+      if (dlBtn) {
+        dlBtn.addEventListener("click", () => {
+          const sample = [
+            "promptEn,optA,optB,optC,optD,answer,explainEn,shortcutEn,promptHi,explainHi",
+            '"What is 25% of 240?",40,50,60,70,60,"25/100 × 240 = 60.","Divide by 4.","240 का 25% क्या होगा?","240 ÷ 4 = 60."'
+          ].join("\n");
+          try {
+            const blob = new Blob([sample], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "mathsguru_shift_template.csv";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          } catch (e) {}
+        });
+      }
+
+      if (fileInput && pasteInput) {
+        fileInput.addEventListener("change", (ev) => {
+          const f = ev.target.files && ev.target.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            pasteInput.value = String(reader.result || "");
+            if (labelInput && !labelInput.value.trim()) {
+              labelInput.value = f.name.replace(/\.(csv|json)$/i, "").replace(/[_-]+/g, " ");
+            }
+          };
+          reader.readAsText(f);
+        });
+      }
+
+      if (saveBtn) {
+        saveBtn.addEventListener("click", () => {
+          const lbl = (labelInput && labelInput.value.trim()) || `Shift ${new Date().toLocaleDateString()}`;
+          const res = parseImportedQuestions(pasteInput ? pasteInput.value : "", lbl, selectedExam);
+          if (res.error) {
+            if (statusEl) { statusEl.style.color = "#dc2626"; statusEl.textContent = res.error; }
+            return;
+          }
+          const all = loadImportedShifts();
+          if (!Array.isArray(all[selectedExam])) all[selectedExam] = [];
+          all[selectedExam].unshift({ label: lbl, questions: res.questions, createdAt: Date.now() });
+          saveImportedShifts(all);
+          if (pasteInput) pasteInput.value = "";
+          if (labelInput) labelInput.value = "";
+          if (fileInput) fileInput.value = "";
+          if (statusEl) { statusEl.style.color = "#15803d"; statusEl.textContent = `Saved ${res.questions.length} questions under "${lbl}".`; }
+          renderShiftPyqPanel(selectedExam);
+        });
+      }
+
+      // Hook exam card clicks to refresh panel
+      document.querySelectorAll("#exam-grid .choice-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          setTimeout(() => renderShiftPyqPanel(selectedExam), 0);
+        });
+      });
+      // Hook category filter clicks to refresh panel
+      document.querySelectorAll(".cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setTimeout(() => renderShiftPyqPanel(selectedExam), 0);
+        });
+      });
+      // Hook language switcher clicks
+      document.querySelectorAll("[data-lang], #lang-en, #lang-hi, #lang-both").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setTimeout(() => renderShiftPyqPanel(selectedExam), 0);
+        });
+      });
+
+      renderShiftPyqPanel(selectedExam);
+    }
+
+    wireShiftPyqImporter();
+
+
   </script>
 </body>
 </html>
