@@ -2527,6 +2527,12 @@
     }
 
   </style>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mathsगुरु" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
 </head>
 <body>
   <div class="app-container">
@@ -8465,6 +8471,15 @@ Return strictly valid JSON with keys: "question", "detailed_solution" (newline-s
     wireShiftPyqImporter();
 
 
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch((err) => {
+          console.warn("SW registration failed:", err);
+        });
+      });
+    }
   </script>
 </body>
 </html>
